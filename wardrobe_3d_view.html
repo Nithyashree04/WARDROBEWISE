@@ -1,0 +1,562 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WARDROBEWISE | 3D Boutique</title>
+<script type="importmap">
+{
+    "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+    }
+}
+</script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    overflow: hidden;
+    background: #11100f;
+    color: #f4eee5;
+    font-family: Arial, sans-serif;
+}
+
+#app {
+    display: flex;
+    height: 100vh;
+}
+
+#sidebar {
+    width: 270px;
+    padding: 28px 22px;
+    background: #191715;
+    border-right: 1px solid #3a3028;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    color: #d7ae7b;
+}
+
+.subtitle {
+    font-size: 11px;
+    color: #998b7b;
+    letter-spacing: 2px;
+    margin-top: 8px;
+}
+
+.section-title {
+    margin-top: 48px;
+    font-size: 11px;
+    color: #a18e78;
+    letter-spacing: 2px;
+}
+
+.category {
+    padding: 15px;
+    margin-top: 10px;
+    border-radius: 8px;
+    background: #24201c;
+    color: #e8dfd2;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.category.active {
+    background: #59432e;
+    border-left: 3px solid #d7ae7b;
+}
+
+#main {
+    flex: 1;
+    position: relative;
+    min-width: 0;
+}
+
+#topbar {
+    height: 85px;
+    padding: 25px 35px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+#topbar h2 {
+    margin: 0;
+    font-weight: 400;
+    letter-spacing: 1px;
+}
+
+#topbar span {
+    color: #bd9a72;
+    font-size: 13px;
+}
+
+#scene {
+    width: 100%;
+    height: calc(100vh - 85px);
+}
+
+#hint {
+    position: absolute;
+    bottom: 25px;
+    left: 35px;
+    padding: 13px 18px;
+    background: #29231e;
+    border: 1px solid #59432e;
+    border-radius: 8px;
+    color: #d6c5ae;
+    font-size: 12px;
+    pointer-events: none;
+}
+
+#reset {
+    background: #59432e;
+    border: 1px solid #9a7852;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+#reset:hover {
+    background: #775638;
+}
+
+@media(max-width: 700px) {
+    #sidebar {
+        width: 150px;
+        padding: 15px 10px;
+    }
+
+    .logo {
+        font-size: 17px;
+    }
+
+    #topbar {
+        padding: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="app">
+
+    <aside id="sidebar">
+
+        <div class="logo">WARDROBEWISE</div>
+        <div class="subtitle">YOUR DIGITAL BOUTIQUE</div>
+
+        <div class="section-title">COLLECTION</div>
+
+        <div class="category active">✦ All Clothing</div>
+        <div class="category">Tops</div>
+        <div class="category">Bottoms</div>
+        <div class="category">Dresses</div>
+        <div class="category">Outerwear</div>
+        <div class="category">Footwear</div>
+        <div class="category">Accessories</div>
+
+    </aside>
+
+    <main id="main">
+
+        <header id="topbar">
+            <h2>My 3D Wardrobe</h2>
+            <button id="reset">Reset View ↻</button>
+        </header>
+
+        <div id="scene"></div>
+
+        <div id="hint">
+            DRAG TO ROTATE &nbsp; • &nbsp; SCROLL TO ZOOM
+        </div>
+
+    </main>
+
+</div>
+
+<script type="module">
+
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+import { OrbitControls } from
+'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+
+
+const container = document.getElementById('scene');
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#11100f');
+
+
+const camera = new THREE.PerspectiveCamera(
+    45,
+    container.clientWidth / container.clientHeight,
+    0.1,
+    100
+);
+
+camera.position.set(9, 7, 12);
+
+
+const renderer = new THREE.WebGLRenderer({
+    antialias: true
+});
+
+renderer.setSize(
+    container.clientWidth,
+    container.clientHeight
+);
+
+renderer.setPixelRatio(
+    Math.min(window.devicePixelRatio, 2)
+);
+
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.2;
+
+container.appendChild(renderer.domElement);
+
+
+const controls = new OrbitControls(camera, renderer.domElement);
+
+controls.enableDamping = true;
+controls.target.set(0, 3, 0);
+
+controls.minDistance = 7;
+controls.maxDistance = 22;
+
+controls.maxPolarAngle = Math.PI / 1.9;
+
+
+scene.add(new THREE.AmbientLight(0xffdfb5, 1.5));
+
+
+const mainLight = new THREE.DirectionalLight(
+    0xffe3bd,
+    3
+);
+
+mainLight.position.set(5, 10, 8);
+mainLight.castShadow = true;
+
+scene.add(mainLight);
+
+
+const fillLight = new THREE.PointLight(
+    0xd6a66e,
+    45,
+    20
+);
+
+fillLight.position.set(0, 5, 4);
+scene.add(fillLight);
+
+
+const wardrobe = new THREE.Group();
+
+scene.add(wardrobe);
+
+
+function material(color, roughness = 0.7) {
+
+    return new THREE.MeshStandardMaterial({
+        color,
+        roughness
+    });
+
+}
+
+
+function box(width, height, depth, x, y, z, color) {
+
+    const geometry = new THREE.BoxGeometry(
+        width,
+        height,
+        depth
+    );
+
+    const mesh = new THREE.Mesh(
+        geometry,
+        material(color)
+    );
+
+    mesh.position.set(x, y, z);
+
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+
+    wardrobe.add(mesh);
+
+    return mesh;
+
+}
+
+
+// Main wardrobe structure
+
+const wood = '#795034';
+const darkWood = '#432b1c';
+const innerWood = '#a77b51';
+
+box(8, 0.3, 2.5, 0, 0.15, 0, wood);
+box(8, 0.3, 2.5, 0, 6.3, 0, wood);
+
+box(0.3, 6.2, 2.5, -3.85, 3.3, 0, wood);
+box(0.3, 6.2, 2.5, 3.85, 3.3, 0, wood);
+
+box(7.7, 6.0, 0.15, 0, 3.3, -1.2, darkWood);
+
+
+// Central dividers
+
+for (let i = 1; i <= 5; i++) {
+
+    const x = -3.2 + i * 1.28;
+
+    box(
+        0.09,
+        6,
+        2.3,
+        x,
+        3.3,
+        0,
+        innerWood
+    );
+
+}
+
+
+// Shelves
+
+for (let i = 1; i <= 5; i++) {
+
+    box(
+        7.7,
+        0.13,
+        2.3,
+        0,
+        i,
+        0,
+        innerWood
+    );
+
+}
+
+
+// Hanging rails
+
+for (let i = 0; i < 3; i++) {
+
+    const rail = new THREE.Mesh(
+        new THREE.CylinderGeometry(
+            0.045,
+            0.045,
+            1.1,
+            16
+        ),
+        material('#d4b078', 0.25)
+    );
+
+    rail.rotation.z = Math.PI / 2;
+
+    rail.position.set(
+        -2.55 + i * 2.55,
+        5.45,
+        0.5
+    );
+
+    wardrobe.add(rail);
+
+}
+
+
+// Decorative wardrobe frame
+
+box(8.2, 0.12, 0.15, 0, 6.45, 1.2, '#bd9362');
+
+
+// Floor platform
+
+const platform = new THREE.Mesh(
+    new THREE.BoxGeometry(9, 0.18, 3.1),
+    material('#30251e')
+);
+
+platform.position.set(0, -0.05, 0);
+platform.receiveShadow = true;
+
+wardrobe.add(platform);
+
+
+// Clothing display
+
+const clothingColors = [
+    '#d7a4a0',
+    '#d5c6aa',
+    '#536d8a',
+    '#786b85',
+    '#af795b',
+    '#e1d8c8',
+    '#38444c',
+    '#9b6c62'
+];
+
+
+function createHanger(x, y, z, color, index) {
+
+    const group = new THREE.Group();
+
+    const cloth = new THREE.Mesh(
+        new THREE.BoxGeometry(0.65, 1.15, 0.18),
+        material(color)
+    );
+
+    cloth.position.y = -0.65;
+
+    group.add(cloth);
+
+
+    const hangerMaterial = material('#d7b889', 0.3);
+
+    const hangerShape = new THREE.Shape();
+
+    hangerShape.moveTo(-0.4, 0);
+    hangerShape.lineTo(0, -0.3);
+    hangerShape.lineTo(0.4, 0);
+
+    const hangerGeometry = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(-0.4, 0, 0),
+        new THREE.Vector3(0, -0.3, 0),
+        new THREE.Vector3(0.4, 0, 0)
+    ]);
+
+    const hanger = new THREE.Line(
+        hangerGeometry,
+        new THREE.LineBasicMaterial({
+            color: '#d7b889'
+        })
+    );
+
+    group.add(hanger);
+
+    group.position.set(x, y, z);
+
+    wardrobe.add(group);
+
+}
+
+
+for (let i = 0; i < 18; i++) {
+
+    const row = Math.floor(i / 6);
+    const column = i % 6;
+
+    createHanger(
+        -3.1 + column * 0.48,
+        5.65,
+        0.45,
+        clothingColors[i % clothingColors.length],
+        i
+    );
+
+}
+
+
+// Decorative drawers
+
+for (let i = 0; i < 6; i++) {
+
+    const x = -3.1 + (i % 3) * 2.1;
+    const y = 0.55;
+
+    box(
+        1.8,
+        0.65,
+        0.65,
+        x,
+        y,
+        0.75,
+        '#68452e'
+    );
+
+    box(
+        0.22,
+        0.08,
+        0.08,
+        x,
+        y,
+        1.1,
+        '#d7b889'
+    );
+
+}
+
+
+// Reset camera
+
+document.getElementById('reset').addEventListener(
+    'click',
+    () => {
+
+        camera.position.set(9, 7, 12);
+
+        controls.target.set(0, 3, 0);
+
+        controls.update();
+
+    }
+);
+
+
+// Responsive rendering
+
+window.addEventListener('resize', () => {
+
+    camera.aspect =
+        container.clientWidth / container.clientHeight;
+
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(
+        container.clientWidth,
+        container.clientHeight
+    );
+
+});
+
+
+// Animation
+
+function animate() {
+
+    requestAnimationFrame(animate);
+
+    controls.update();
+
+    renderer.render(scene, camera);
+
+}
+
+animate();
+
+</script>
+
+</body>
+</html>

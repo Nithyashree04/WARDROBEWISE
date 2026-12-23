@@ -1,0 +1,41 @@
+
+# Python environment and cache
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.log
+
+# Git
+.git/
+
+# Local databases and backups
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+
+# Development backups
+*_backup.py
+*_backup.html
+app_before_*.py
+recommendations_backup.py
+wardrobe_before_*.db
+
+# Test and temporary files
+test_*.py
+outfit_preview_test.png
+
+# Large source dataset
+fashion_dataset/
+assets/dataset_clothes_backup_*/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+# Local and temporary image folders
+assets/uploads/
+assets/image_quality_test/
+assets/dataset_clothes_backup_*/
+# Duplicate clothing image collection
+assets/new_collection/wardrobewise_30_images/
